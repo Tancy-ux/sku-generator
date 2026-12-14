@@ -9,7 +9,8 @@ const BASE_URI =
 
 export const fetchMaterials = async () => {
   const res = await axios.get(`${BASE_URI}/materials`);
-  return res.data.data;
+  // A record saved without a name would crash every list that sorts by it.
+  return res.data.data.filter((m) => m.name);
 };
 
 export const fetchTypes = async () => {
@@ -42,7 +43,7 @@ export const addMaterial = async (material, code) => {
       return null;
     }
     const res = await axios.post(`${BASE_URI}/add-material`, {
-      material,
+      name: material,
       code,
     });
     return res.data;
