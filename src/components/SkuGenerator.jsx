@@ -72,7 +72,14 @@ export default function SKUGenerator() {
   const [isAddingMaterialColor, setIsAddingMaterialColor] = useState(false);
 
   const noColorTypes = ["Box", "Foam", "Wax", "Candle Kit", "Etchings"];
-  const showColorDropdowns = !noColorTypes.includes(selectedType);
+  // Materials whose glaze code never varies, keyed by material code.
+  const fixedGlazeCodes = { SCR: "026" }; // Sample Ceramic
+  const selectedMaterialObj = materials.find((m) => m.name === material);
+  const fixedGlazeCode = noColorTypes.includes(selectedType)
+    ? null
+    : (fixedGlazeCodes[selectedMaterialObj?.code] ?? null);
+  const showColorDropdowns =
+    !noColorTypes.includes(selectedType) && !fixedGlazeCode;
 
   useEffect(() => {
     fetchMaterials()
@@ -209,7 +216,7 @@ export default function SKUGenerator() {
       material,
     );
 
-    if (!noColorTypes.includes(selectedType)) {
+    if (showColorDropdowns) {
       if (isMaterialSpecificColor && !materialColor) {
         setIsLoading(false);
         toast.error(`Please select a ${material} color.`);
@@ -411,11 +418,12 @@ export default function SKUGenerator() {
     Boolean,
   ).length;
 
-  const selectedMaterialObj = materials.find((m) => m.name === material);
   const selectedTypeObj = types.find((t) => t.name === selectedType);
   const selectedProductObj = products.find((p) => p.name === selectedProduct);
 
-  const comboCodeStr = isMaterialSpecificColor
+  const comboCodeStr = fixedGlazeCode
+    ? fixedGlazeCode
+    : isMaterialSpecificColor
     ? (() => {
         const colorObj = materialColors.find((c) => c.color === materialColor);
         return colorObj ? String(colorObj.code).padStart(3, "0") : null;
@@ -428,7 +436,7 @@ export default function SKUGenerator() {
     sku ||
     [
       selectedMaterialObj?.code,
-      showColorDropdowns ? comboCodeStr : null,
+      showColorDropdowns || fixedGlazeCode ? comboCodeStr : null,
       selectedTypeObj?.code,
       selectedProductObj?.design_code,
     ]
