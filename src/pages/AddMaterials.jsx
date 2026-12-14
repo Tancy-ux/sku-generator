@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useMaterials } from "../hooks/useMaterials";
 import { addColorByMaterial, fetchColorsByMaterial } from "../functions/colors";
+import { errorMessage } from "../functions/api";
+import toast from "react-hot-toast";
 import AddMaterial from "../components/AddMaterial";
 import ShowMaterial from "../components/ShowMaterial";
 
@@ -29,12 +31,12 @@ const AddMaterials = () => {
 
     setIsSubmittingColor(true);
     try {
-      const result = await addColorByMaterial(colorMaterial, colorName.trim());
-      if (result) {
-        setColorName("");
-        const updated = await fetchColorsByMaterial(colorMaterial);
-        setMaterialColors(updated);
-      }
+      await addColorByMaterial(colorMaterial, colorName.trim());
+      setColorName("");
+      const updated = await fetchColorsByMaterial(colorMaterial);
+      setMaterialColors(updated);
+    } catch (error) {
+      toast.error(errorMessage(error));
     } finally {
       setIsSubmittingColor(false);
     }

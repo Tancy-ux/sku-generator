@@ -5,9 +5,9 @@ import {
   fetchTypes,
   syncShopifyStatus,
 } from "../functions/api";
-import { FiCopy, FiEdit, FiRefreshCw, FiTrash2 } from "react-icons/fi";
+import { FiCopy, FiEdit, FiRefreshCw } from "react-icons/fi";
 import { FaShopify } from "react-icons/fa";
-import { deleteSku, editOldSku, fetchOldSkuCodes } from "../functions/colors";
+import { editOldSku, fetchOldSkuCodes } from "../functions/colors";
 import { SiZincsearch } from "react-icons/si";
 import toast from "react-hot-toast";
 
@@ -71,10 +71,6 @@ const ShowSkuCodes = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeSearch, setActiveSearch] = useState(false);
   const [visibleCount, setVisibleCount] = useState(15);
-
-  const [deleteError, setDeleteError] = useState(null);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [skuToDelete, setSkuToDelete] = useState(null);
 
   const [editIndex, setEditIndex] = useState(null);
   const [editValue, setEditValue] = useState("");
@@ -252,10 +248,6 @@ const ShowSkuCodes = () => {
 
     if (res.alreadyExists) {
       toast(`${code} already exists on Shopify`);
-    } else if (res.missingPrice) {
-      toast.success(
-        `${code} created on Shopify — no pricing found, price set to 0`,
-      );
     } else {
       toast.success(`${code} created on Shopify (POS only)`);
     }
@@ -272,36 +264,6 @@ const ShowSkuCodes = () => {
       setEditIndex(null);
     } catch (err) {
       toast.error("Failed to edit SKU:", err.message);
-    }
-  };
-
-  const openDeleteModal = (skuCode) => {
-    setSkuToDelete(skuCode);
-    setIsDeleteModalOpen(true);
-  };
-
-  const closeDeleteModal = () => {
-    setSkuToDelete(null);
-    setIsDeleteModalOpen(false);
-  };
-
-  const confirmDelete = async () => {
-    if (skuToDelete) {
-      try {
-        await deleteSku(skuToDelete);
-        const updatedSkus = skus.filter((sku) => sku.skuCode !== skuToDelete);
-        const updatedOldSkus = oldSkus.filter(
-          (sku) => sku.code !== skuToDelete,
-        );
-        setSkus(updatedSkus);
-        setOldSkus(updatedOldSkus);
-        setDeleteError(null);
-      } catch (error) {
-        toast.error("Error deleting SKU:", error);
-        setDeleteError("Failed to delete SKU. Please try again.");
-      } finally {
-        closeDeleteModal(); // Close the modal after the operation
-      }
     }
   };
 
@@ -494,15 +456,6 @@ const ShowSkuCodes = () => {
                           >
                             <FiEdit size={12} />
                           </button>
-                          <button
-                            onClick={() =>
-                              openDeleteModal(sku.skuCode || sku.code)
-                            }
-                            className="badge badge-sm cursor-pointer text-error"
-                            title="Delete SKU"
-                          >
-                            <FiTrash2 size={12} />
-                          </button>
                         </>
                       )}
                     </div>
@@ -562,35 +515,6 @@ const ShowSkuCodes = () => {
             )}
           </tbody>
         </table>
-
-        {/* Delete Confirmation Modal */}
-        {isDeleteModalOpen && (
-          <dialog id="delete_modal" className="modal" open>
-            <div className="modal-box">
-              <h3 className="font-bold text-lg">Confirm Delete</h3>
-              <p className="py-4">
-                Are you sure you want to delete SKU:{" "}
-                <span className="font-mono">{skuToDelete}</span>?
-              </p>
-              <div className="modal-action">
-                <form method="dialog" className="flex gap-2">
-                  <button
-                    className="btn btn-sm btn-outline btn-error"
-                    onClick={confirmDelete}
-                  >
-                    Delete
-                  </button>
-                  <button className="btn btn-sm" onClick={closeDeleteModal}>
-                    Cancel
-                  </button>
-                </form>
-              </div>
-            </div>
-          </dialog>
-        )}
-        {deleteError && (
-          <div className="text-error text-sm mt-2">{deleteError}</div>
-        )}
 
         {filteredSkus.length > visibleCount && (
           <div className="text-center mt-4">

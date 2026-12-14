@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 import { useState } from "react";
-import { addMaterial } from "../functions/api";
+import { addMaterial, errorMessage } from "../functions/api";
 
 const AddMaterial = ({ onAdded }) => {
   const [material, setMaterial] = useState("");
@@ -21,8 +21,8 @@ const AddMaterial = ({ onAdded }) => {
       setMaterial("");
       setCode("");
       onAdded?.();
-    } catch {
-      toast.error("Something went wrong - can't add new material.");
+    } catch (error) {
+      toast.error(errorMessage(error));
     } finally {
       setIsLoading(false);
     }

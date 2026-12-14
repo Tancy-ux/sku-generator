@@ -10,6 +10,7 @@ import {
   checkColorCombo,
   fetchAllCodes,
   createShopifyProduct,
+  errorMessage,
 } from "../functions/api.js";
 import toast from "react-hot-toast";
 import {
@@ -43,7 +44,8 @@ export default function SKUGenerator() {
   const [selectedProduct, setSelectedProduct] = useState(""); // Selected product name
   const [selectedType, setSelectedType] = useState(""); // Selected type name
 
-  const [sku, setSKU] = useState("");
+  // The generated code, tagged with the selections that produced it.
+  const [generated, setGenerated] = useState({ code: "", selection: "" });
   const [isLoading, setIsLoading] = useState(false); // For SKU generation button
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
@@ -51,7 +53,8 @@ export default function SKUGenerator() {
   const [comboLookup, setComboLookup] = useState({ status: "idle", code: null });
 
   // "idle" | "pending" | admin URL string | true (pushed, no URL)
-  const [shopifyState, setShopifyState] = useState("idle");
+  // Shopify listing progress, tagged with the SKU code it belongs to.
+  const [listing, setListing] = useState({ code: "", state: "idle" });
 
   // Inline "+ New" quick-add — collapsed by default, expanded via the "+" buttons
   const [showAddMaterial, setShowAddMaterial] = useState(false);
@@ -70,6 +73,19 @@ export default function SKUGenerator() {
   const [showAddMaterialColor, setShowAddMaterialColor] = useState(false);
   const [newMaterialColorName, setNewMaterialColorName] = useState("");
   const [isAddingMaterialColor, setIsAddingMaterialColor] = useState(false);
+
+  // A code is only shown while the selections still match the ones it came from.
+  const selection = JSON.stringify([
+    material,
+    selectedType,
+    selectedProduct,
+    outerColor,
+    innerColor,
+    rimColor,
+    materialColor,
+  ]);
+  const sku = generated.selection === selection ? generated.code : "";
+  const shopifyState = sku && listing.code === sku ? listing.state : "idle";
 
   const noColorTypes = ["Box", "Foam", "Wax", "Candle Kit", "Etchings"];
   // Materials whose glaze code never varies, keyed by material code.
@@ -262,8 +278,7 @@ export default function SKUGenerator() {
         throw new Error(response.error || "Failed to generate SKU");
       }
       const generatedSkuCode = response.skuCode || response.newSKU?.skuCode;
-      setSKU(generatedSkuCode);
-      setShopifyState("idle");
+      setGenerated({ code: generatedSkuCode, selection });
       toast.success(`SKU Generated: ${generatedSkuCode}`);
     } catch (error) {
       toast.error("Error in handleGenerateSKU:", error);
@@ -278,7 +293,7 @@ export default function SKUGenerator() {
       } else {
         toast.error("Failed to generate SKU");
       }
-      setSKU("");
+      setGenerated({ code: "", selection: "" });
     } finally {
       setIsLoading(false);
     }
@@ -299,7 +314,7 @@ export default function SKUGenerator() {
         setComboLookup({ status: "exists", code: response.colorCode });
       }
     } catch (error) {
-      toast.error("Failed to register color combination: " + error.message);
+      toast.error("Failed to register color combination: " + errorMessage(error));
     } finally {
       setIsRegisteringCombo(false);
     }
@@ -318,8 +333,8 @@ export default function SKUGenerator() {
       setNewMaterialName("");
       setNewMaterialCode("");
       setShowAddMaterial(false);
-    } catch {
-      toast.error("Failed to add material");
+    } catch (error) {
+      toast.error(errorMessage(error));
     } finally {
       setIsAddingMaterial(false);
     }
@@ -339,8 +354,8 @@ export default function SKUGenerator() {
       setSelectedProduct(newProductName);
       setNewProductName("");
       setShowAddProduct(false);
-    } catch {
-      toast.error("Failed to add product");
+    } catch (error) {
+      toast.error(errorMessage(error));
     } finally {
       setIsAddingProduct(false);
     }
@@ -356,8 +371,8 @@ export default function SKUGenerator() {
       await refreshBaseColors();
       setNewBaseColorName("");
       setShowAddBaseColor(false);
-    } catch {
-      toast.error("Failed to add base color");
+    } catch (error) {
+      toast.error(errorMessage(error));
     } finally {
       setIsAddingBaseColor(false);
     }
@@ -374,8 +389,8 @@ export default function SKUGenerator() {
       setMaterialColor(newMaterialColorName);
       setNewMaterialColorName("");
       setShowAddMaterialColor(false);
-    } catch {
-      toast.error(`Failed to add ${material} color`);
+    } catch (error) {
+      toast.error(errorMessage(error));
     } finally {
       setIsAddingMaterialColor(false);
     }
@@ -389,22 +404,20 @@ export default function SKUGenerator() {
 
   const handlePushToShopify = async () => {
     if (!sku || shopifyState !== "idle") return;
-    setShopifyState("pending");
+    setListing({ code: sku, state: "pending" });
 
     const res = await createShopifyProduct(sku);
 
     if (!res.success) {
-      setShopifyState("idle");
+      setListing({ code: sku, state: "idle" });
       toast.error(res.error || "Failed to create Shopify product");
       return;
     }
 
-    setShopifyState(res.data?.adminUrl || true);
+    setListing({ code: sku, state: res.data?.adminUrl || true });
 
     if (res.alreadyExists) {
       toast(`${sku} already exists on Shopify`);
-    } else if (res.missingPrice) {
-      toast.success(`${sku} created on Shopify — no pricing found, price set to 0`);
     } else {
       toast.success(`${sku} created on Shopify (POS only)`);
     }

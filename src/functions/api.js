@@ -1,11 +1,16 @@
 import axios from "axios";
 import toast from "react-hot-toast";
+import { typeToCategoryMap } from "./constants";
 
 // Set VITE_API_BASE_URL in frontend/.env.local to point at a local backend
 // (e.g. http://localhost:3001/api/sku). Falls back to the deployed API.
 const BASE_URI =
   import.meta.env.VITE_API_BASE_URL ||
   "https://product-db-c5u9.onrender.com/api/sku";
+
+// Toasts must be given text: rendering an Error object blanks the whole page.
+export const errorMessage = (error) =>
+  error.response?.data?.message || error.message;
 
 export const fetchMaterials = async () => {
   const res = await axios.get(`${BASE_URI}/materials`);
@@ -37,20 +42,12 @@ export const fetchColors = async () => {
 };
 
 export const addMaterial = async (material, code) => {
-  try {
-    if(!material || !code) {
-      toast.error("Material and code are required");
-      return null;
-    }
-    const res = await axios.post(`${BASE_URI}/add-material`, {
-      name: material,
-      code,
-    });
-    return res.data;
-  } catch (error) {
-    console.log(error)
-  }
-}
+  const res = await axios.post(`${BASE_URI}/add-material`, {
+    name: material,
+    code,
+  });
+  return res.data;
+};
 
 export const getColorCode = async (outerColor, innerColor, rimColor) => {
   try {
@@ -66,7 +63,7 @@ export const getColorCode = async (outerColor, innerColor, rimColor) => {
     }
     return res.data.data;
   } catch (error) {
-    toast.error(error);
+    toast.error(errorMessage(error));
     toast.error("Something went wrong");
   }
 };
@@ -110,24 +107,19 @@ export const getDesignCode = async (productName) => {
 }
 
 export const addProduct = async (name, category) => {
-  try {
-    const res = await axios.post(`${BASE_URI}/add-product`, {
-      name,
-      category
-    });
-    console.log(res.data);
-    return res.data;
-  } catch (error) {
-    console.log(error);
-  }
-}
+  const res = await axios.post(`${BASE_URI}/add-product`, {
+    name,
+    category,
+  });
+  return res.data;
+};
 
 export const fetchAllColorEntries = async () => {
   try {
     const res = await axios.get(`${BASE_URI}/color-entries`);
     return res.data;
   } catch (error) {
-    toast.error(error);
+    toast.error(errorMessage(error));
   }
 }
 
@@ -136,7 +128,7 @@ export const fetchAllCodes = async () => {
     const res = await axios.get(`${BASE_URI}/all-codes`);
     return res.data.data;
   } catch (error) {
-    toast.error(error);
+    toast.error(errorMessage(error));
   }
 }
 
@@ -146,6 +138,7 @@ export const getMaterialSku = async (material, color, typology, product) => {
       materialName: material,
       colour: color,
       typology,
+      category: typeToCategoryMap[typology],
       productName: product
     });
 
@@ -193,6 +186,7 @@ export const generateSKU = async (
       innerColor,
       rimColor,
       typology,
+      category: typeToCategoryMap[typology],
       productName
     });
 

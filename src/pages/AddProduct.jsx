@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 import { useEffect, useState } from "react";
-import { addProduct, fetchTypes } from "../functions/api";
+import { addProduct, errorMessage, fetchTypes } from "../functions/api";
 import ShowProducts from "../components/ShowProducts";
 import { typeToCategoryMap } from "../functions/constants";
 
@@ -30,12 +30,12 @@ const AddProduct = () => {
     try {
       await addProduct(product, category);
       toast.success("New Product added successfully.");
-    } catch (error) {
-      toast.error("Something went wrong - can't add new product.");
-    } finally {
-      setIsLoading(false);
       setProduct("");
       setSelectedType("");
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setIsLoading(false);
     }
   };
   return (

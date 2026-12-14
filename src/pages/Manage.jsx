@@ -2,14 +2,14 @@ import { useState } from "react";
 import AddProduct from "./AddProduct";
 import AddMaterials from "./AddMaterials";
 import AddCeramicColors from "./AddCeramicColors";
-import ProductDetails from "./ProductDetails";
+// import ProductDetails from "./ProductDetails"; // Pricing tab hidden for now
 import ViewAll from "./ViewAll";
 
 const TABS = [
   { key: "products", label: "Products", Component: AddProduct },
   { key: "materials", label: "Materials & Colors", Component: AddMaterials },
   { key: "ceramic", label: "Ceramic Colors", Component: AddCeramicColors },
-  { key: "pricing", label: "Pricing", Component: ProductDetails },
+  // { key: "pricing", label: "Pricing", Component: ProductDetails },
   { key: "browse", label: "Browse All", Component: ViewAll },
 ];
 

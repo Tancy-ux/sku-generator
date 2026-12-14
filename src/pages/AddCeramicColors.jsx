@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { FiAlertTriangle, FiCopy } from "react-icons/fi";
 import { addNewColor, addBaseColor } from "../functions/colors";
+import { errorMessage } from "../functions/api";
 import { useBaseColors } from "../hooks/useBaseColors";
 import { useCeramicCombos } from "../hooks/useCeramicCombos";
 import ShowCeramic from "../components/ShowCeramic";
@@ -47,7 +48,7 @@ const AddCeramicColors = () => {
       setNewBaseColor("");
       await refreshBaseColors();
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to add base color");
+      toast.error(errorMessage(error));
     } finally {
       setIsAddingBase(false);
     }
@@ -74,7 +75,7 @@ const AddCeramicColors = () => {
       setRimColor("");
       await refreshCombos();
     } catch (error) {
-      toast.error("Failed to add color combination: " + error.message);
+      toast.error("Failed to add color combination: " + errorMessage(error));
     } finally {
       setIsAddingCombo(false);
     }

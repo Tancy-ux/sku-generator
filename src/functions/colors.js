@@ -40,14 +40,9 @@ export const addCutleryColor = async (handle, finish) => {
 };
 
 export const addColorByMaterial = async (material, color) => {
-  try {
-    const res = await axios.post(`${BASE_URI}/newcol`, { material, color });
-    toast.success(`Added new ${material} color!`);
-    return res.data;
-  } catch (error) {
-    toast.error(`Error adding color for ${material}`);
-    return null;
-  }
+  const res = await axios.post(`${BASE_URI}/newcol`, { material, color });
+  toast.success(`Added new ${material} color!`);
+  return res.data;
 };
 
 export const getCutleryCode = async (handle, finish) => {
@@ -69,25 +64,17 @@ export const getMaterialCode = async (material, color) => {
 };
 
 export const addNewColor = async (outerColor, innerColor, rimColor) => {
-  try {
-    const res = await axios.post(`${BASE_URI}/add-color`, {
-      outerColor,
-      innerColor,
-      rimColor,
-    });
-    return res.data;
-  } catch (error) {
-    console.log(error);
-  }
+  const res = await axios.post(`${BASE_URI}/add-color`, {
+    outerColor,
+    innerColor,
+    rimColor,
+  });
+  return res.data;
 };
 
 export const addBaseColor = async (color) => {
-  try {
-    const res = await axios.post(`${BASE_URI}/add-base`, color);
-    return res.data;
-  } catch (error) {
-    console.log(error);
-  }
+  const res = await axios.post(`${BASE_URI}/add-base`, color);
+  return res.data;
 };
 
 export const getBaseColors = async () => {
@@ -156,20 +143,11 @@ export const editOldSku = async (id, code) => {
 
     return result.data; // The updated SKU
   } catch (error) {
-    toast.error('Error editing SKU:', error.message);
+    toast.error(`Error editing SKU: ${error.message}`);
     throw error;
   }
 };
 
-
-export const deleteSku = async (skuCode) => {
-  try {
-    const res = await axios.delete(`${BASE_URI}/del-sku/${skuCode}`);
-    return res.data;
-  } catch (error) {
-    console.log(error);
-  }
-};
 
 // CRUD operations for pricing
 
